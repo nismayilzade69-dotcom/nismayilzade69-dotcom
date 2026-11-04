@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060814" />
+  <title>MIA COIN — Web3 Cyberpunk Tap-to-Earn Arena</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="mobile-tab-mine">
+  <!-- Interactive Deep Space Starfield & Nebula Canvas -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- 5x Turbo Overdrive Neon Pulsing Screen Vignette -->
+  <div id="turbo-vignette" class="turbo-vignette" aria-hidden="true"></div>
+
+  <!-- Interactive Foreground Coin Physics, Ripples, Zero-G Coins & Confetti Canvas -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ==================== GAME ARENA SHELL ==================== -->
+  <div id="game-app-shell" class="app-shell">
+    <!-- ==================== TOP HEADER BAR ==================== -->
+    <header class="top-header glass-panel">
+      <div class="brand-cluster">
+        <div class="brand-coin-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34">
+            <defs>
+              <linearGradient id="logoGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFF5B8" />
+                <stop offset="45%" stop-color="#FFD700" />
+                <stop offset="100%" stop-color="#B45309" />
+              </linearGradient>
+            </defs>
+            <circle cx="20" cy="20" r="18" fill="url(#logoGoldGrad)" stroke="#FFF3B0" stroke-width="1.5" />
+            <circle cx="20" cy="20" r="14" fill="none" stroke="#78350F" stroke-width="1" stroke-dasharray="3 2" />
+            <text x="20" y="24.5" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="11.5" fill="#2A1202">MIA</text>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <div class="brand-name-row">
+            <span class="brand-name">MIA COIN</span>
+            <span class="live-status-pill">
+              <span class="live-dot"></span>
+              <span data-i18n="liveNetwork">MULTI-PLAYER LIVE</span>
+            </span>
+          </div>
+          <span class="brand-subtitle" data-i18n="appSubtitle">WEB3 TAP-TO-EARN PROTOCOL</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Visible ONLY when an authenticated Admin toggles into Game Arena -->
+        <button type="button" id="btn-open-admin-view" class="admin-toggle-pill hidden">
+          <span>⚡</span>
+          <span data-i18n="adminReturnBtn">Control Center</span>
+        </button>
+
+        <!-- Instant 4-Language Glassmorphic Switcher (EN | ES | IT | TR) -->
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="en" title="English">
+            <span class="lang-flag" id="flag-slot-en"></span>
+            <span class="lang-code">EN</span>
+          </button>
+          <span class="lang-sep">|</span>
+          <button type="button" class="lang-btn" data-lang="es" title="Español">
+            <span class="lang-flag" id="flag-slot-es"></span>
+            <span class="lang-code">ES</span>
+          </button>
+          <span class="lang-sep">|</span>
+          <button type="button" class="lang-btn" data-lang="it" title="Italiano">
+            <span class="lang-flag" id="flag-slot-it"></span>
+            <span class="lang-code">IT</span>
+          </button>
+          <span class="lang-sep">|</span>
+          <button type="button" class="lang-btn" data-lang="tr" title="Türkçe">
+            <span class="lang-flag" id="flag-slot-tr"></span>
+            <span class="lang-code">TR</span>
+          </button>
+        </div>
+
+        <!-- Synthesized Web Audio Mute / Unmute Toggle -->
+        <button type="button" id="btn-mute" class="mute-btn" aria-label="Toggle Sound">
+          <span id="mute-icon" class="mute-icon">🔊</span>
+          <span id="mute-label" class="mute-label" data-i18n="soundOn">Sound On</span>
+        </button>
+
+        <!-- Authenticated Player Chip + Logout -->
+        <div id="header-user-chip" class="header-user-chip hidden">
+          <span id="header-user-avatar" class="header-user-avatar">P</span>
+          <span id="header-user-name" class="header-user-name">Player</span>
+          <button type="button" id="btn-header-logout" class="header-logout-btn" title="Logout">⏻</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 3-COLUMN COMMAND CENTER ==================== -->
+    <main class="command-center">
+
+      <!-- ========= LEFT PANEL (PC Desktop Command Column) ========= -->
+      <aside class="left-panel">
+        <!-- 1. Current League Card -->
+        <div id="desktop-league-card" class="glass-card league-card clickable-card" role="button" tabindex="0">
+          <div class="card-top-row">
+            <span class="micro-label" data-i18n="leagueTitle">CURRENT LEAGUE</span>
+            <span class="action-chip">
+              <span data-i18n="leagueTapInfo">View Tiers</span> ›
+            </span>
+          </div>
+          <div class="league-hero-row">
+            <div id="desktop-league-emblem" class="league-emblem tier-bronze"></div>
+            <div class="league-meta">
+              <div id="desktop-league-name" class="league-tier-title">Bronze</div>
+              <div id="desktop-league-next" class="league-next-sub">Next: Silver</div>
+            </div>
+          </div>
+          <div class="progress-track league-progress-track">
+            <div id="desktop-league-bar" class="progress-fill gold-gradient-fill" style="width: 0%"></div>
+          </div>
+          <div class="league-progress-numbers">
+            <span id="desktop-league-cur">0 MIA</span>
+            <span id="desktop-league-max">5,000 MIA</span>
+          </div>
+        </div>
+
+        <!-- 2. Hourly Passive Output Indicator -->
+        <div class="glass-card passive-profit-card">
+          <div class="passive-icon-wrap">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#00F5D4" stroke-width="2">
+              <rect x="3" y="8" width="18" height="12" rx="3" />
+              <path d="M12 3v5M8 14h.01M16 14h.01M9 17h6" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="passive-info">
+            <span class="micro-label" data-i18n="passiveProfitLabel">Passive Output</span>
+            <div class="passive-value-row">
+              <span id="desktop-hourly-profit" class="passive-main-val">+0 MIA/hr</span>
+              <span id="desktop-sec-profit" class="passive-sec-pill">+0 MIA/s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 7-Day Daily Streak Compact Widget -->
+        <div class="glass-card compact-streak-card">
+          <div class="card-top-row">
+            <span class="micro-label" data-i18n="streakTitle">7-DAY LOGIN STREAK</span>
+            <span id="desktop-streak-badge" class="streak-count-pill">🔥 1/7</span>
+          </div>
+          <div id="desktop-streak-mini-grid" class="streak-mini-grid"></div>
+          <button type="button" id="btn-claim-streak-desktop" class="cyber-btn gold-btn streak-claim-mini-btn">
+            Claim
+          </button>
+        </div>
+
+        <!-- 4. Top 10 Global Leaderboard -->
+        <div class="glass-card desktop-leaderboard-card">
+          <div class="card-top-row">
+            <span class="micro-label" data-i18n="leaderboardTitle">TOP 10 GLOBAL LEADERBOARD</span>
+            <span class="live-tag">LIVE</span>
+          </div>
+          <div id="desktop-leaderboard-list" class="leaderboard-scroll-list"></div>
+          <div id="desktop-player-rank-bar" class="player-sticky-rank"></div>
+        </div>
+      </aside>
+
+      <!-- ========= CENTER STAGE (Tap Arena & Live HUD) ========= -->
+      <section class="center-stage" id="section-mine">
+        <div class="arena-stats-strip">
+          <button type="button" id="arena-league-badge-btn" class="stat-pill league-pill">
+            <span id="arena-league-dot" class="tier-dot tier-bronze"></span>
+            <span id="arena-league-label">Bronze</span>
+            <span class="chevron-mini">›</span>
+          </button>
+
+          <div class="stat-pill tap-power-pill">
+            <span class="pill-label" data-i18n="perTapLabel">Per Tap</span>
+            <strong id="arena-per-tap-val" class="gold-text">+1 MIA</strong>
+          </div>
+
+          <div class="stat-pill passive-pill">
+            <span class="pill-icon">🤖</span>
+            <strong id="arena-hourly-val" class="cyan-text">+0 MIA/hr</strong>
+          </div>
+        </div>
+
+        <!-- Live Virtual MIA Balance & Power Score Pill -->
+        <div class="balance-hud">
+          <div class="balance-label" data-i18n="totalBalanceLabel">VIRTUAL MIA BALANCE</div>
+          <div class="balance-main-row">
+            <span class="balance-coin-emblem" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="36" height="36">
+                <defs>
+                  <radialGradient id="balCoinGrad" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#FFF9D2" />
+                    <stop offset="50%" stop-color="#FFD700" />
+                    <stop offset="100%" stop-color="#B45309" />
+                  </radialGradient>
+                </defs>
+                <circle cx="18" cy="18" r="16.5" fill="url(#balCoinGrad)" stroke="#FFF3B0" stroke-width="1.5" />
+                <text x="18" y="22.5" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="13" fill="#3B1A04">M</text>
+              </svg>
+            </span>
+            <span id="hud-mia-balance" class="hud-mia-digits">0</span>
+          </div>
+
+          <div id="hud-usd-pill" class="usd-live-pill">
+            <span class="usd-pulse-dot"></span>
+            <span id="hud-usd-text">⚡ POWER SCORE: 0 PTS</span>
+          </div>
+        </div>
+
+        <!-- Combo Fever Meter & 5x Zero-Gravity Overdrive Bar -->
+        <div id="combo-hud" class="combo-hud glass-strip">
+          <div class="combo-header-row">
+            <span id="combo-title-text" class="combo-title" data-i18n="comboFeverLabel">FEVER COMBO</span>
+            <span id="combo-mult-badge" class="combo-mult-badge">0%</span>
+          </div>
+          <div class="combo-track">
+            <div id="combo-bar-fill" class="combo-bar-fill" style="width: 0%"></div>
+          </div>
+          <div id="combo-sub-hint" class="combo-sub-hint" data-i18n="comboReadyHint">
+            Tap rapidly to trigger 5x Zero-G Overdrive!
+          </div>
+        </div>
+
+        <!-- ==================== THE 3D CENTRAL MIA COIN ARENA ==================== -->
+        <div id="coin-arena" class="coin-arena">
+          <div id="coin-aura" class="coin-aura" aria-hidden="true"></div>
+
+          <div id="orbital-ring-outer" class="orbital-ring orbital-outer" aria-hidden="true">
+            <svg viewBox="0 0 340 340" width="100%" height="100%">
+              <circle cx="170" cy="170" r="162" fill="none" stroke="rgba(0, 245, 212, 0.25)" stroke-width="1.2" stroke-dasharray="10 8 2 8" />
+              <circle cx="170" cy="170" r="154" fill="none" stroke="rgba(255, 215, 0, 0.22)" stroke-width="1" stroke-dasharray="36 18" />
+              <circle cx="170" cy="8" r="4.5" fill="#00F5D4" />
+              <circle cx="170" cy="332" r="4.5" fill="#FFD700" />
+              <circle cx="8" cy="170" r="3.5" fill="#9D4EDD" />
+              <circle cx="332" cy="170" r="3.5" fill="#00F5D4" />
+            </svg>
+          </div>
+
+          <div id="orbital-ring-inner" class="orbital-ring orbital-inner" aria-hidden="true">
+            <svg viewBox="0 0 300 300" width="100%" height="100%">
+              <circle cx="150" cy="150" r="142" fill="none" stroke="rgba(123, 44, 191, 0.45)" stroke-width="1.6" stroke-dasharray="22 12" />
+              <path d="M150 4 L154 14 L146 14 Z" fill="#FFD700" />
+              <path d="M150 296 L154 286 L146 286 Z" fill="#00F5D4" />
+            </svg>
+          </div>
+
+          <div id="coin-tilt-stage" class="coin-tilt-stage">
+            <div id="mia-coin-btn" class="mia-coin-3d" role="button" tabindex="0" aria-label="Tap MIA Coin">
+              <div class="coin-3d-edge"></div>
+
+              <svg class="coin-face-svg" viewBox="0 0 260 260" width="100%" height="100%" aria-hidden="true">
+                <defs>
+                  <radialGradient id="coinOuterBezel" cx="32%" cy="26%" r="75%">
+                    <stop offset="0%" stop-color="#FFFBEB" />
+                    <stop offset="28%" stop-color="#FFE066" />
+                    <stop offset="62%" stop-color="#F59E0B" />
+                    <stop offset="88%" stop-color="#92400E" />
+                    <stop offset="100%" stop-color="#FEF08A" />
+                  </radialGradient>
+                  <linearGradient id="coinCyberCore" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1E1538" />
+                    <stop offset="50%" stop-color="#0D1026" />
+                    <stop offset="100%" stop-color="#1D1230" />
+                  </linearGradient>
+                  <linearGradient id="coinGoldInner" x1="15%" y1="10%" x2="85%" y2="90%">
+                    <stop offset="0%" stop-color="#FFF7CC" />
+                    <stop offset="40%" stop-color="#FFD700" />
+                    <stop offset="78%" stop-color="#D97706" />
+                    <stop offset="100%" stop-color="#FFF099" />
+                  </linearGradient>
+                  <linearGradient id="emblemTextGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFFFF" />
+                    <stop offset="35%" stop-color="#FFF099" />
+                    <stop offset="75%" stop-color="#F59E0B" />
+                    <stop offset="100%" stop-color="#B45309" />
+                  </linearGradient>
+                  <filter id="neonRuneGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="2.2" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <circle cx="130" cy="130" r="126" fill="url(#coinOuterBezel)" stroke="#FFF6B3" stroke-width="2" />
+                <circle cx="130" cy="130" r="117" fill="none" stroke="#78350F" stroke-width="2.5" stroke-dasharray="6 4" />
+                <circle cx="130" cy="130" r="111" fill="url(#coinCyberCore)" stroke="url(#coinGoldInner)" stroke-width="3" />
+
+                <g filter="url(#neonRuneGlow)" opacity="0.92" font-family="Orbitron, monospace" font-size="9.5" font-weight="800" fill="#00F5D4">
+                  <text x="130" y="31" text-anchor="middle">◈</text>
+                  <text x="180" y="44" text-anchor="middle" fill="#FFD700">⟡</text>
+                  <text x="216" y="80" text-anchor="middle">◈</text>
+                  <text x="229" y="133" text-anchor="middle" fill="#FFD700">⚡</text>
+                  <text x="216" y="184" text-anchor="middle">◈</text>
+                  <text x="180" y="220" text-anchor="middle" fill="#FFD700">⟡</text>
+                  <text x="130" y="233" text-anchor="middle">◈</text>
+                  <text x="80" y="220" text-anchor="middle" fill="#FFD700">⟡</text>
+                  <text x="44" y="184" text-anchor="middle">◈</text>
+                  <text x="31" y="133" text-anchor="middle" fill="#FFD700">⚡</text>
+                  <text x="44" y="80" text-anchor="middle">◈</text>
+                  <text x="80" y="44" text-anchor="middle" fill="#FFD700">⟡</text>
+                </g>
+
+                <circle cx="130" cy="130" r="90" fill="url(#coinGoldInner)" stroke="#FFF8CC" stroke-width="2" />
+                <circle cx="130" cy="130" r="82" fill="url(#coinCyberCore)" stroke="#F59E0B" stroke-width="1.8" />
+
+                <polygon points="130,56 194,93 194,167 130,204 66,167 66,93" fill="none" stroke="rgba(0, 245, 212, 0.35)" stroke-width="1.5" />
+                <polygon points="130,66 185,98 185,162 130,194 75,162 75,98" fill="none" stroke="rgba(255, 215, 0, 0.45)" stroke-width="1.2" stroke-dasharray="8 4" />
+
+                <g stroke="#00F5D4" stroke-width="1.4" opacity="0.65">
+                  <line x1="130" y1="56" x2="130" y2="78" />
+                  <line x1="130" y1="182" x2="130" y2="204" />
+                  <line x1="66" y1="93" x2="86" y2="105" />
+                  <line x1="194" y1="93" x2="174" y2="105" />
+                  <line x1="66" y1="167" x2="86" y2="155" />
+                  <line x1="194" y1="167" x2="174" y2="155" />
+                </g>
+
+                <path d="M108 98 L117 84 L130 94 L143 84 L152 98 Z" fill="url(#coinGoldInner)" stroke="#FFF9D2" stroke-width="1" />
+                <circle cx="130" cy="80" r="3" fill="#00F5D4" />
+
+                <text x="130" y="145" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="44" letter-spacing="2" fill="url(#emblemTextGrad)" stroke="#451A03" stroke-width="1.5">MIA</text>
+                <text x="130" y="168" text-anchor="middle" font-family="Orbitron, monospace" font-weight="700" font-size="8.5" letter-spacing="2.8" fill="#00F5D4">CYBER GOLD</text>
+              </svg>
+
+              <div id="coin-glare" class="coin-glare" aria-hidden="true"></div>
+
+              <div id="anticheat-overlay" class="anticheat-overlay hidden">
+                <div class="anticheat-icon">🛡️</div>
+                <div id="anticheat-text" class="anticheat-text">PAUSED (2.0s)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Daily Free Boosters Bar -->
+        <div class="arena-boosters-row">
+          <button type="button" id="btn-arena-refill" class="quick-booster-card glass-strip">
+            <span class="qb-icon cyan-glow-icon">⚡</span>
+            <span class="qb-info">
+              <span class="qb-title" data-i18n="boosterRefillName">Full Energy Refill</span>
+              <span id="arena-refill-left" class="qb-sub">3/3 left</span>
+            </span>
+          </button>
+
+          <button type="button" id="btn-arena-turbo" class="quick-booster-card glass-strip">
+            <span class="qb-icon gold-glow-icon">🚀</span>
+            <span class="qb-info">
+              <span class="qb-title" data-i18n="boosterTurboName">Instant Turbo Boost</span>
+              <span id="arena-turbo-left" class="qb-sub">3/3 left</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Liquid-Style Glowing Neon Energy Progress Bar -->
+        <div class="energy-hud glass-strip">
+          <div class="energy-top-row">
+            <div class="energy-reading">
+              <span class="bolt-icon">⚡</span>
+              <span id="energy-cur-val" class="energy-nums">1000</span>
+              <span class="energy-slash">/</span>
+              <span id="energy-max-val" class="energy-max-nums">1000</span>
+            </div>
+            <div class="energy-meta-right">
+              <span class="energy-label-mini" data-i18n="energyLabel">ENERGY CORE</span>
+              <span id="energy-regen-pill" class="regen-pill">+2/sec</span>
+            </div>
+          </div>
+          <div class="liquid-energy-track">
+            <div id="energy-bar-fill" class="liquid-energy-fill" style="width: 100%">
+              <div class="liquid-shimmer"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========= RIGHT PANEL (Tabbed Dashboard on PC / Active Sheet on Mobile) ========= -->
+      <aside class="right-panel glass-panel" id="right-panel">
+        <nav class="right-panel-tabs" aria-label="Dashboard Modules">
+          <button type="button" class="rp-tab-btn active" data-panel-tab="boosts">
+            <span class="rp-tab-icon">🚀</span>
+            <span data-i18n="tabShop">Boosts</span>
+          </button>
+          <button type="button" class="rp-tab-btn" data-panel-tab="tasks">
+            <span class="rp-tab-icon">🎯</span>
+            <span data-i18n="tabQuests">Tasks</span>
+            <span id="badge-tasks-desktop" class="notif-dot hidden"></span>
+          </button>
+          <button type="button" class="rp-tab-btn" data-panel-tab="friends">
+            <span class="rp-tab-icon">👥</span>
+            <span data-i18n="tabReferrals">Friends</span>
+          </button>
+          <button type="button" class="rp-tab-btn" data-panel-tab="wallet">
+            <span class="rp-tab-icon">🌟</span>
+            <span data-i18n="tabWithdraw">Store</span>
+          </button>
+        </nav>
+
+        <div class="panel-body-scroll" id="panel-body-scroll">
+
+          <!-- ========== MODULE B: BOOSTS (DAILY BOOSTERS + UPGRADE SHOP) ========== -->
+          <div id="pane-boosts" class="module-pane active">
+            <div class="pane-section-block">
+              <div class="section-heading-row">
+                <h2 class="section-title" data-i18n="dailyBoostersTitle">FREE DAILY BOOSTERS</h2>
+                <span id="boosts-reset-timer" class="timer-chip">Resets in 24:00:00</span>
+              </div>
+              <div class="daily-boosters-grid">
+                <button type="button" id="btn-shop-refill" class="booster-tile">
+                  <div class="bt-icon cyan-bg">⚡</div>
+                  <div class="bt-text">
+                    <div class="bt-name" data-i18n="boosterRefillName">Full Energy Refill</div>
+                    <div class="bt-desc" data-i18n="boosterRefillDesc">Instant 100% Energy</div>
+                    <div id="shop-refill-left" class="bt-charges">3/3 left</div>
+                  </div>
+                </button>
+                <button type="button" id="btn-shop-turbo" class="booster-tile">
+                  <div class="bt-icon gold-bg">🔥</div>
+                  <div class="bt-text">
+                    <div class="bt-name" data-i18n="boosterTurboName">Instant Turbo Boost</div>
+                    <div class="bt-desc" data-i18n="boosterTurboDesc">10s of 5x Overdrive</div>
+                    <div id="shop-turbo-left" class="bt-charges">3/3 left</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div class="pane-section-block">
+              <div class="section-heading-col">
+                <h2 class="section-title" data-i18n="shopHeaderTitle">CYBER UPGRADE LAB</h2>
+                <p class="section-sub" data-i18n="shopHeaderDesc">
+                  Spend virtual MIA Coins to permanently amplify mining output &amp; automation.
+                </p>
+              </div>
+              <div id="upgrades-list" class="upgrades-list"></div>
+            </div>
+          </div>
+
+          <!-- ========== MODULE C: TASKS (7-DAY STREAK & QUESTS) ========== -->
+          <div id="pane-tasks" class="module-pane">
+            <div class="pane-section-block glass-subcard">
+              <div class="section-heading-col">
+                <div class="section-heading-row">
+                  <h2 class="section-title" data-i18n="streakTitle">7-DAY LOGIN STREAK</h2>
+                  <span id="tasks-streak-pill" class="streak-count-pill">🔥 Day 1</span>
+                </div>
+                <p class="section-sub" data-i18n="streakSubtitle">
+                  Log in daily to claim escalating virtual MIA drops!
+                </p>
+              </div>
+              <div id="streak-full-grid" class="streak-full-grid"></div>
+              <button type="button" id="btn-claim-streak-main" class="cyber-btn gold-btn full-width-btn">
+                Claim Daily Reward
+              </button>
+            </div>
+
+            <div class="pane-section-block">
+              <div class="section-heading-col">
+                <h2 class="section-title" data-i18n="questsTitle">MISSIONS &amp; MILESTONES</h2>
+                <p class="section-sub" data-i18n="questsSubtitle">
+                  Complete community &amp; gameplay milestones for instant virtual MIA rewards.
+                </p>
+              </div>
+              <div id="quests-list" class="quests-list"></div>
+            </div>
+          </div>
+
+          <!-- ========== MODULE D: REAL REFERRAL SYSTEM & LEADERBOARD ========== -->
+          <div id="pane-friends" class="module-pane">
+            <div class="referral-hero-card">
+              <div class="ref-glow-badge">🤝 +5,000 MIA + 10%</div>
+              <h2 class="ref-hero-title" data-i18n="referralBannerTitle">INVITE SQUAD &amp; EARN VIRTUAL MIA</h2>
+              <p class="ref-hero-desc" data-i18n="referralBannerText">
+                Share your personal invite link! Earn +5,000 MIA instantly + 10% passive bonus when a friend registers!
+              </p>
+
+              <div class="ref-link-label" data-i18n="referralLinkLabel">YOUR PERSONAL REFERRAL LINK</div>
+              <div class="ref-link-box">
+                <input type="text" id="referral-link-input" class="ref-link-input" value="" readonly aria-label="Referral Link" />
+                <button type="button" id="btn-copy-ref" class="cyber-btn cyan-btn copy-ref-btn" data-i18n="copyBtn">Copy</button>
+              </div>
+
+              <div class="ref-stats-grid">
+                <div class="ref-stat-box">
+                  <span class="ref-stat-label" data-i18n="referralStatsCount">Invited Friends</span>
+                  <strong id="ref-count-val" class="ref-stat-num">0</strong>
+                </div>
+                <div class="ref-stat-box">
+                  <span class="ref-stat-label" data-i18n="referralStatsEarned">Referral Earnings</span>
+                  <strong id="ref-earned-val" class="ref-stat-num gold-text">0 MIA</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Real Referred Friends List -->
+            <div class="pane-section-block">
+              <h3 class="section-title" data-i18n="referredFriendsListTitle">YOUR ACTIVE REFERRAL LIST</h3>
+              <div id="referred-friends-list" class="referred-friends-list"></div>
+            </div>
+
+            <!-- Global Leaderboard -->
+            <div class="pane-section-block">
+              <div class="section-heading-row">
+                <h3 class="section-title" data-i18n="leaderboardTitle">TOP 10 GLOBAL LEADERBOARD</h3>
+                <span class="live-tag">TOP 10</span>
+              </div>
+              <div id="friends-leaderboard-list" class="leaderboard-list-mobile"></div>
+              <div id="friends-player-rank-bar" class="player-sticky-rank mt-8"></div>
+            </div>
+          </div>
+
+          <!-- ========== MODULE E: VIRTUAL STORE, PLAYER VAULT & PROMO CODES ========== -->
+          <div id="pane-wallet" class="module-pane">
+            <!-- Player Vault Profile Card -->
+            <div class="wallet-vault-card">
+              <div class="vault-top-row">
+                <span class="micro-label" data-i18n="vaultProfileTitle">PLAYER VAULT PROFILE</span>
+                <button type="button" id="btn-vault-logout" class="cyber-btn ghost-btn compact-logout-btn" data-i18n="logoutBtn">
+                  Logout
+                </button>
+              </div>
+
+              <div class="vault-user-row">
+                <div id="vault-user-avatar" class="friend-avatar vault-lg-avatar">P</div>
+                <div class="vault-user-meta">
+                  <div id="vault-user-name" class="vault-user-name">Player</div>
+                  <div id="vault-user-email" class="vault-user-sub">—</div>
+                  <div id="vault-equipped-badge" class="vault-equipped-badge"></div>
+                </div>
+              </div>
+
+              <div class="vault-divider"></div>
+
+              <div class="micro-label" data-i18n="vaultLifetimeTitle">LIFETIME VIRTUAL MIA MINED</div>
+              <div class="vault-balance-display">
+                <div id="vault-lifetime-mia" class="wallet-usd-big">0 MIA</div>
+                <div class="wallet-mia-sub">
+                  <span data-i18n="vaultTotalTapsLabel">Total Career Taps</span>:
+                  <strong id="vault-total-taps">0</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Virtual Promo Code Redemption -->
+            <form id="promo-redeem-form" class="glass-subcard withdrawal-form" novalidate>
+              <h3 class="section-title" data-i18n="promoSectionTitle">REDEEM VIRTUAL PROMO CODE</h3>
+              <p class="section-sub" data-i18n="promoSectionDesc">
+                Enter an official promo code to receive instant virtual MIA Coins.
+              </p>
+              <div class="ref-link-box">
+                <input
+                  type="text"
+                  id="promo-code-input"
+                  class="cyber-input"
+                  placeholder="MIAWELCOME"
+                  autocomplete="off"
+                />
+                <button type="submit" id="btn-redeem-promo" class="cyber-btn emerald-btn" data-i18n="promoRedeemBtn">
+                  Redeem
+                </button>
+              </div>
+            </form>
+
+            <!-- Elite Virtual Booster Shop (Virtual MIA Only) -->
+            <div class="pane-section-block">
+              <div class="section-heading-col">
+                <h3 class="section-title" data-i18n="vStoreTitle">ELITE VIRTUAL BOOSTER SHOP</h3>
+                <p class="section-sub" data-i18n="vStoreDesc">
+                  Unlock prestige artifacts using your virtual MIA Coins (no external payments).
+                </p>
+              </div>
+              <div id="virtual-packages-list" class="upgrades-list"></div>
+            </div>
+
+            <!-- In-Game Reward Redemption Request (Digital Rewards & Custom Rank Badges) -->
+            <form id="redemption-request-form" class="glass-subcard withdrawal-form redemption-card" novalidate>
+              <div class="section-heading-col">
+                <h3 class="section-title" data-i18n="redemptionSectionTitle">IN-GAME REWARD REDEMPTION</h3>
+                <p class="section-sub" data-i18n="redemptionSectionDesc">
+                  Redeem your virtual milestone MIA coins for an official digital reward or custom rank badge.
+                </p>
+              </div>
+
+              <div class="input-label" data-i18n="redemptionSelectLabel">SELECT DIGITAL REWARD BADGE</div>
+              <div id="redemption-tiers-grid" class="redemption-tiers-grid"></div>
+
+              <div class="form-field">
+                <label class="input-label" for="redemption-note-input" data-i18n="redemptionNoteLabel">
+                  PLAYER PROFILE NOTES (CUSTOM BADGE TITLE)
+                </label>
+                <input
+                  type="text"
+                  id="redemption-note-input"
+                  class="cyber-input"
+                  maxlength="36"
+                  placeholder="Enter custom badge title or profile note"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+
+              <label class="redemption-confirm-banner" for="redemption-confirm-check">
+                <input type="checkbox" id="redemption-confirm-check" class="redemption-confirm-checkbox" required />
+                <span class="redemption-confirm-icon">⚠️</span>
+                <span data-i18n="redemptionConfirmNotice">Please check your submission details before sending</span>
+              </label>
+
+              <button type="submit" id="btn-submit-redemption" class="cyber-btn gold-btn full-width-btn" data-i18n="redemptionSubmitBtn">
+                Submit Redemption Request
+              </button>
+
+              <div class="vault-divider"></div>
+              <div class="micro-label" data-i18n="redemptionHistoryTitle">MY REDEMPTION REQUESTS</div>
+              <div id="player-redemptions-list" class="player-redemptions-list"></div>
+            </form>
+          </div>
+
+        </div>
+      </aside>
+    </main>
+
+    <!-- ==================== MOBILE FLOATING GLASSMORPHIC BOTTOM NAV ==================== -->
+    <nav class="mobile-bottom-nav glass-panel" aria-label="Primary Mobile Navigation">
+      <button type="button" class="mob-nav-btn active" data-mob-tab="mine">
+        <span class="mob-nav-icon">🪙</span>
+        <span class="mob-nav-label" data-i18n="navMine">Mine</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-mob-tab="boosts">
+        <span class="mob-nav-icon">🚀</span>
+        <span class="mob-nav-label" data-i18n="navBoosts">Boosts</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-mob-tab="tasks">
+        <span class="mob-nav-icon">🎯</span>
+        <span class="mob-nav-label" data-i18n="navTasks">Tasks</span>
+        <span id="badge-tasks-mobile" class="notif-dot hidden"></span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-mob-tab="friends">
+        <span class="mob-nav-icon">👥</span>
+        <span class="mob-nav-label" data-i18n="navFriends">Friends</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-mob-tab="wallet">
+        <span class="mob-nav-icon">🌟</span>
+        <span class="mob-nav-label" data-i18n="navWallet">Store</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== ADMIN MANAGEMENT DASHBOARD (RBAC ONLY) ==================== -->
+  <section id="admin-dashboard-view" class="admin-dashboard-view hidden">
+    <header class="admin-top-bar glass-panel">
+      <div>
+        <h1 class="admin-main-title" data-i18n="adminHeaderTitle">MIA ADMIN CONTROL CENTER</h1>
+        <p class="admin-sub" data-i18n="adminHeaderSub">Multi-User Virtual Economy, RBAC &amp; Promo Management</p>
+      </div>
+      <div class="admin-header-actions">
+        <button type="button" id="btn-admin-refresh" class="cyber-btn ghost-btn" data-i18n="adminRefreshBtn">Refresh</button>
+        <button type="button" id="btn-admin-to-game" class="cyber-btn cyan-btn" data-i18n="adminBackToGame">Return to Game Arena</button>
+        <button type="button" id="btn-admin-logout" class="cyber-btn danger-btn" data-i18n="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <div class="admin-scroll-content">
+      <!-- 1. Overview Analytics -->
+      <div class="admin-stats-grid">
+        <div class="glass-card admin-stat-card">
+          <span class="micro-label" data-i18n="adminStatUsers">Registered Users</span>
+          <strong id="adm-stat-users" class="admin-stat-num cyan-text">0</strong>
+        </div>
+        <div class="glass-card admin-stat-card">
+          <span class="micro-label" data-i18n="adminStatMia">Circulating Virtual MIA</span>
+          <strong id="adm-stat-mia" class="admin-stat-num gold-text">0</strong>
+        </div>
+        <div class="glass-card admin-stat-card">
+          <span class="micro-label" data-i18n="adminStatRedemptions">Pending Redemptions</span>
+          <strong id="adm-stat-redemptions" class="admin-stat-num gold-text">0</strong>
+        </div>
+        <div class="glass-card admin-stat-card">
+          <span class="micro-label" data-i18n="adminStatReferrals">Total Referrals</span>
+          <strong id="adm-stat-refs" class="admin-stat-num emerald-text">0</strong>
+        </div>
+        <div class="glass-card admin-stat-card">
+          <span class="micro-label" data-i18n="adminStatPromos">Active Promo Codes</span>
+          <strong id="adm-stat-promos" class="admin-stat-num">0</strong>
+        </div>
+      </div>
+
+      <!-- 2. Reward Redemption Requests Queue -->
+      <div class="glass-card admin-section-card">
+        <div class="section-heading-row">
+          <h2 class="section-title" data-i18n="adminRedemptionsTitle">REWARD REDEMPTION REQUESTS QUEUE</h2>
+          <span id="adm-pending-pill" class="timer-chip">0</span>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="withdrawal-table admin-table">
+            <thead>
+              <tr>
+                <th data-i18n="adminColUser">User</th>
+                <th data-i18n="adminColReward">Digital Reward</th>
+                <th data-i18n="adminColPoints">Points</th>
+                <th data-i18n="adminColNote">Profile Notes</th>
+                <th data-i18n="adminColStatus">Status</th>
+                <th data-i18n="adminColActions">Controls</th>
+              </tr>
+            </thead>
+            <tbody id="admin-redemptions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. Promo Codes Creator & Manager -->
+      <div class="glass-card admin-section-card">
+        <h2 class="section-title" data-i18n="adminPromosTitle">VIRTUAL PROMO CODE GENERATOR</h2>
+        <form id="admin-promo-form" class="admin-promo-form" novalidate>
+          <input type="text" id="adm-promo-code" class="cyber-input" placeholder="CYBER10K" required />
+          <input type="number" id="adm-promo-reward" class="cyber-input" placeholder="10000" min="1" required />
+          <input type="number" id="adm-promo-uses" class="cyber-input" placeholder="50" min="1" required />
+          <button type="submit" class="cyber-btn gold-btn" data-i18n="adminCreatePromoBtn">Create Promo</button>
+        </form>
+        <div class="admin-table-wrap">
+          <table class="withdrawal-table admin-table">
+            <thead>
+              <tr>
+                <th data-i18n="adminColPromoCode">Promo Code</th>
+                <th data-i18n="adminColPromoReward">Reward</th>
+                <th data-i18n="adminColPromoUses">Redemptions</th>
+                <th data-i18n="adminColActions">Controls</th>
+              </tr>
+            </thead>
+            <tbody id="admin-promos-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. Searchable User Directory -->
+      <div class="glass-card admin-section-card">
+        <div class="admin-users-header">
+          <h2 class="section-title" data-i18n="adminUsersTitle">USER DIRECTORY &amp; ACCESS CONTROL</h2>
+          <input type="search" id="admin-user-search" class="cyber-input admin-search-box" placeholder="Search..." />
+        </div>
+        <div class="admin-table-wrap">
+          <table class="withdrawal-table admin-table">
+            <thead>
+              <tr>
+                <th data-i18n="adminColUser">User</th>
+                <th data-i18n="adminColAuth">Auth</th>
+                <th data-i18n="adminColRole">Role</th>
+                <th data-i18n="adminColStatus">Status</th>
+                <th data-i18n="adminColRefs">Refs</th>
+                <th data-i18n="adminColBalance">Virtual MIA</th>
+                <th data-i18n="adminColActions">Controls</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Login / Register Authentication Modal (with Google Sign-In) -->
+  <div id="modal-auth" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-heading">
+    <div class="modal-dialog glass-panel auth-dialog">
+      <div class="auth-logo-header">
+        <div class="brand-coin-logo">
+          <svg viewBox="0 0 44 44" width="46" height="46">
+            <circle cx="22" cy="22" r="20" fill="url(#logoGoldGrad)" stroke="#FFF3B0" stroke-width="1.5" />
+            <text x="22" y="27" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="13" fill="#2A1202">MIA</text>
+          </svg>
+        </div>
+        <h2 id="auth-modal-heading" class="modal-title" data-i18n="authWelcomeTitle">ENTER MIA ARENA</h2>
+        <p class="modal-desc centered-text" data-i18n="authWelcomeSub">
+          Sign in or create a player account to save your virtual MIA balance &amp; compete globally.
+        </p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tab-auth-login" class="auth-tab-btn active" data-i18n="authLoginTab">Login</button>
+        <button type="button" id="tab-auth-register" class="auth-tab-btn" data-i18n="authRegisterTab">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="form-login" class="auth-form" novalidate>
+        <div class="form-field">
+          <label class="input-label" for="login-identifier" data-i18n="authUsernameOrEmail">Username or Email</label>
+          <input type="text" id="login-identifier" class="cyber-input" autocomplete="username" required />
+        </div>
+        <div class="form-field">
+          <label class="input-label" for="login-password" data-i18n="authPasswordLabel">Password</label>
+          <input type="password" id="login-password" class="cyber-input" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="cyber-btn gold-btn full-width-btn" data-i18n="authLoginSubmit">Sign In to Arena</button>
+
+        <div class="auth-divider"><span data-i18n="authOrDivider">OR</span></div>
+
+        <button type="button" id="btn-google-login" class="google-auth-btn">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-.96 2.33-2.04 3.05l3.3 2.56c1.92-1.77 3.03-4.38 3.03-7.48 0-.72-.06-1.41-.19-2.03H12z"/>
+            <path fill="#34A853" d="M12 22c2.75 0 5.06-.91 6.75-2.47l-3.3-2.56c-.91.61-2.08.98-3.45.98-2.65 0-4.9-1.79-5.7-4.2H2.89v2.64C4.57 19.73 8.02 22 12 22z"/>
+            <path fill="#FBBC05" d="M6.3 13.75A5.98 5.98 0 0 1 5.98 12c0-.61.11-1.2.32-1.75V7.61H2.89A9.98 9.98 0 0 0 2 12c0 1.61.39 3.14 1.08 4.39l3.22-2.64z"/>
+            <path fill="#4285F4" d="M12 6.05c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.05 3.01 14.75 2 12 2 8.02 2 4.57 4.27 2.89 7.61l3.41 2.64c.8-2.41 3.05-4.2 5.7-4.2z"/>
+          </svg>
+          <span data-i18n="authGoogleBtn">Continue with Google</span>
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="form-register" class="auth-form hidden" novalidate>
+        <div class="form-field">
+          <label class="input-label" for="reg-username" data-i18n="authNewUsername">Username</label>
+          <input type="text" id="reg-username" class="cyber-input" autocomplete="username" required />
+        </div>
+        <div class="form-field">
+          <label class="input-label" for="reg-email" data-i18n="authEmailLabel">Email (Optional)</label>
+          <input type="email" id="reg-email" class="cyber-input" autocomplete="email" />
+        </div>
+        <div class="form-field">
+          <label class="input-label" for="reg-password" data-i18n="authPasswordLabel">Password</label>
+          <input type="password" id="reg-password" class="cyber-input" autocomplete="new-password" required />
+        </div>
+        <div class="form-field">
+          <label class="input-label" for="reg-referral" data-i18n="authReferralLabel">Referral Code (Optional)</label>
+          <input type="text" id="reg-referral" class="cyber-input" autocomplete="off" />
+        </div>
+        <button type="submit" class="cyber-btn gold-btn full-width-btn" data-i18n="authRegisterSubmit">Create Player Account</button>
+
+        <div class="auth-divider"><span data-i18n="authOrDivider">OR</span></div>
+
+        <button type="button" id="btn-google-register" class="google-auth-btn">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-.96 2.33-2.04 3.05l3.3 2.56c1.92-1.77 3.03-4.38 3.03-7.48 0-.72-.06-1.41-.19-2.03H12z"/>
+            <path fill="#34A853" d="M12 22c2.75 0 5.06-.91 6.75-2.47l-3.3-2.56c-.91.61-2.08.98-3.45.98-2.65 0-4.9-1.79-5.7-4.2H2.89v2.64C4.57 19.73 8.02 22 12 22z"/>
+            <path fill="#FBBC05" d="M6.3 13.75A5.98 5.98 0 0 1 5.98 12c0-.61.11-1.2.32-1.75V7.61H2.89A9.98 9.98 0 0 0 2 12c0 1.61.39 3.14 1.08 4.39l3.22-2.64z"/>
+            <path fill="#4285F4" d="M12 6.05c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.05 3.01 14.75 2 12 2 8.02 2 4.57 4.27 2.89 7.61l3.41 2.64c.8-2.41 3.05-4.2 5.7-4.2z"/>
+          </svg>
+          <span data-i18n="authGoogleBtn">Continue with Google</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Interactive Google Account Picker Modal -->
+  <div id="modal-google-picker" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gpicker-heading">
+    <div class="modal-dialog glass-panel">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-.96 2.33-2.04 3.05l3.3 2.56c1.92-1.77 3.03-4.38 3.03-7.48 0-.72-.06-1.41-.19-2.03H12z"/>
+            <path fill="#34A853" d="M12 22c2.75 0 5.06-.91 6.75-2.47l-3.3-2.56c-.91.61-2.08.98-3.45.98-2.65 0-4.9-1.79-5.7-4.2H2.89v2.64C4.57 19.73 8.02 22 12 22z"/>
+            <path fill="#FBBC05" d="M6.3 13.75A5.98 5.98 0 0 1 5.98 12c0-.61.11-1.2.32-1.75V7.61H2.89A9.98 9.98 0 0 0 2 12c0 1.61.39 3.14 1.08 4.39l3.22-2.64z"/>
+            <path fill="#4285F4" d="M12 6.05c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.05 3.01 14.75 2 12 2 8.02 2 4.57 4.27 2.89 7.61l3.41 2.64c.8-2.41 3.05-4.2 5.7-4.2z"/>
+          </svg>
+          <h3 id="gpicker-heading" class="modal-title" data-i18n="googlePickerTitle">Choose a Google Account</h3>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-google-picker">✕</button>
+      </div>
+      <p class="modal-desc" data-i18n="googlePickerSub">Select an account to continue to MIA COIN</p>
+
+      <div id="google-preset-accounts" class="google-accounts-list"></div>
+
+      <div class="vault-divider"></div>
+      <form id="form-google-custom" class="auth-form" novalidate>
+        <div class="input-label" data-i18n="googleCustomTitle">Use another Google account</div>
+        <input type="text" id="google-custom-name" class="cyber-input" placeholder="Alex Mercer" required />
+        <input type="email" id="google-custom-email" class="cyber-input" placeholder="alex.mercer@gmail.com" required />
+        <button type="submit" class="cyber-btn cyan-btn full-width-btn" data-i18n="googleCustomContinue">Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. League Thresholds Modal -->
+  <div id="modal-leagues" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="league-modal-heading">
+    <div class="modal-dialog glass-panel">
+      <div class="modal-header">
+        <h3 id="league-modal-heading" class="modal-title" data-i18n="leagueModalTitle">MIA League Tiers &amp; Milestones</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-leagues" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-desc" data-i18n="leagueModalDesc">
+        Your League advances permanently based on your Lifetime MIA Earned. Spending virtual MIA never lowers your League!
+      </p>
+      <div class="lifetime-summary-strip">
+        <span data-i18n="leagueLifetimeLabel">Lifetime Earned:</span>
+        <strong id="modal-lifetime-mia" class="gold-text">0 MIA</strong>
+      </div>
+      <div id="modal-leagues-list" class="modal-leagues-list"></div>
+      <button type="button" class="cyber-btn gold-btn full-width-btn mt-12" data-close-modal="modal-leagues" data-i18n="closeModalBtn">Done</button>
+    </div>
+  </div>
+
+  <!-- 4. Offline AI Auto-Miner Earnings Modal -->
+  <div id="modal-offline" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="offline-modal-heading">
+    <div class="modal-dialog glass-panel centered-modal">
+      <div class="offline-bot-emblem">🤖</div>
+      <h3 id="offline-modal-heading" class="modal-title" data-i18n="offlineModalTitle">AI AUTO-MINER REPORT</h3>
+      <p class="modal-desc" data-i18n="offlineModalSubtitle">
+        Your MIA AI Bot kept mining while you were away! (Max 3h cap)
+      </p>
+      <div id="offline-duration-chip" class="timer-chip mb-12">Offline Duration: 00m 00s</div>
+      <div class="offline-reward-box">
+        <div id="offline-mia-amount" class="offline-mia-big">+0 MIA</div>
+      </div>
+      <button type="button" id="btn-claim-offline" class="cyber-btn gold-btn full-width-btn">
+        Claim Offline MIA
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. Admin Balance Adjustment Modal -->
+  <div id="modal-admin-balance" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="adm-bal-heading">
+    <div class="modal-dialog glass-panel">
+      <div class="modal-header">
+        <h3 id="adm-bal-heading" class="modal-title" data-i18n="adminBalModalTitle">Adjust Virtual MIA Balance</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="modal-admin-balance">✕</button>
+      </div>
+      <p id="adm-bal-target-user" class="modal-desc mono-text cyan-text"></p>
+      <label class="input-label" for="adm-bal-input" data-i18n="adminBalDeltaLabel">Amount (+/- or Set Exact)</label>
+      <input type="number" id="adm-bal-input" class="cyber-input mt-8 mb-12" placeholder="10000" />
+      <div class="modal-btn-row">
+        <button type="button" id="btn-adm-bal-delta" class="cyber-btn cyan-btn" data-i18n="adminBalAddBtn">Apply +/- Delta</button>
+        <button type="button" id="btn-adm-bal-set" class="cyber-btn gold-btn" data-i18n="adminBalSetBtn">Set Exact Balance</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

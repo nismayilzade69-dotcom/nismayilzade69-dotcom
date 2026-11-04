@@ -1,31 +1,19 @@
-# Salam, mən Nizami! 👋
+# MIA COIN — Multi-User Full-Stack Web3 Tap-to-Earn Game
 
-### 🚀 Full-Stack Developer & Cybersecurity Specialist | AgriTech Startup Founder
+A complete, responsive, zero-dependency **Multi-User Tap-to-Earn Web Game** featuring persistent JSON database storage (`data/db.json`), Role-Based Access Control (RBAC), Google Sign-In UI, real user referral links, an in-game Virtual Booster Store & Promo Code system, live Global Leaderboard, and a full Admin Control Center.
 
-- 🏆 **1st Place Winner** at Rebuild Karabakh Hackathon (2026)
-- 🌱 **Startup Founder** in the Agricultural Innovation Center ecosystem
-- 🎓 Studying **Computer Engineering** at Azerbaijan State Agricultural University (ADAU)
-- 🔒 Certified with **Google Cybersecurity Professional Certificate**
-- ⚡ Focusing on scalable web applications, secure software architectures, and interactive digital MVPs
+## Quick Start
 
----
+```powershell
+cd C:\Users\Nizami1\.gemini\antigravity\scratch\mia-coin
+npm start
+```
 
-### 🛠️ Tech Stack & Skills
+The server binds to `0.0.0.0:3000` and prints both your **Local** (`http://localhost:3000`) and **Wi-Fi Network** (`http://192.168.x.x:3000`) URLs so multiple devices on the same Wi-Fi can register, share referral links, and compete live on the leaderboard.
 
-- **Languages:** JavaScript (ES6+), Python, C++, SQL, HTML5/CSS3
-- **Frontend & Interactive:** React, Matter.js, Modern UI/UX
-- **Backend & Database:** Node.js, Express.js, PostgreSQL, RESTful APIs
-- **DevOps, Tools & Security:** Docker, Git/GitHub, Linux/Windows Administration, Cybersecurity Fundamentals
-
----
-
-### 📌 Core Focus & Projects
-- 🌾 **AgriTech & Smart GIS:** Digital land management and agricultural investment systems
-- 🎮 **Interactive Web & Physics:** Matter.js physics-driven web engines and interactive apps
-- 🖥️ **System Telemetry & Automation:** Local desktop assistants, performance monitoring, and secure scripts
-
----
-
-### 📫 Connect with me
-- 💼 **Email:** nismayilzade69@gmail.com
-- 📍 **Location:** Ganja / Baku, Azerbaijan
+## Core Architecture
+- **4-Language Instant i18n (`EN | ES | IT | TR`)**: 230 translated keys across all player modals, game tabs, toasts, and the Admin Dashboard.
+- **3D Coin Tilt & Particle Physics**: Coordinate-driven 3D perspective tilt, multi-touch tapping, shockwave ripples, gravity-bouncing golden sparks, 5x Zero-Gravity Overdrive, and synthesized Web Audio sound effects.
+- **Authentication, Google Sign-In & RBAC**: Standard Username/Email + Password auth, interactive Google Account Selector, and role-based Admin Control Center (`admin` role).
+- **Real Referral Tracking**: Personal `?ref=USERNAME` invite URLs crediting `+5,000 MIA` virtual coins upon registration plus `10%` passive virtual bonus.
+- **Virtual Booster Shop & Promo Codes**: Spend virtual MIA coins on upgrades and prestige packages, and create/redeem virtual promo codes (starter code: `MIAWELCOME`).
